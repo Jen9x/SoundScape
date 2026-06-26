@@ -37,7 +37,9 @@ Draw shapes on a canvas and hear what they sound like! The X-axis is time, the Y
 
 ## 🚀 Try It
 
-**[Live Demo →](#)** *(link updated after deployment)*
+**[🎤 SoundScape — Live Demo →](https://soundscape-lemon.vercel.app)**
+
+**[✏️ SoundDraw — Live Demo →](https://soundscape-lemon.vercel.app/draw.html)**
 
 Or run locally:
 1. Clone this repo
