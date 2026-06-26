@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time audio visualizer that transforms your microphone input into stunning visual art">
+    <title>SoundScape — Audio Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- Ambient background blobs -->
+    <div class="ambient-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Start screen overlay -->
+    <div id="startScreen" class="start-screen">
+        <div class="start-content">
+            <div class="logo-pulse">
+                <svg viewBox="0 0 100 100" class="logo-svg">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="url(#logoGrad)" stroke-width="2" opacity="0.3"/>
+                    <circle cx="50" cy="50" r="30" fill="none" stroke="url(#logoGrad)" stroke-width="2" opacity="0.5"/>
+                    <circle cx="50" cy="50" r="15" fill="url(#logoGrad)" opacity="0.8"/>
+                    <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a855f7"/>
+                            <stop offset="50%" stop-color="#6366f1"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h1 class="start-title">SoundScape</h1>
+            <p class="start-subtitle">Transform your sound into visual art</p>
+            <button id="startBtn" class="start-btn">
+                <span class="btn-icon">🎤</span>
+                <span class="btn-text">Start Listening</span>
+                <div class="btn-glow"></div>
+            </button>
+            <p class="start-hint">Requires microphone access</p>
+            <a href="draw.html" class="start-link">✏️ Or draw shapes and hear them →</a>
+        </div>
+    </div>
+
+    <!-- Main visualizer -->
+    <main id="mainApp" class="main-app hidden">
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">SoundScape</h1>
+                <div id="statusIndicator" class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Listening</span>
+                </div>
+            </div>
+            <nav class="header-controls">
+                <div class="viz-switcher" id="vizSwitcher">
+                    <button class="viz-btn active" data-mode="wave" id="btnWave" title="Waveform">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 12 Q6 4, 8 12 Q10 20, 12 12 Q14 4, 16 12 Q18 20, 22 12"/>
+                        </svg>
+                    </button>
+                    <button class="viz-btn" data-mode="bars" id="btnBars" title="Frequency Bars">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="14" width="3" height="8" rx="1"/>
+                            <rect x="7" y="8" width="3" height="14" rx="1"/>
+                            <rect x="12" y="4" width="3" height="18" rx="1"/>
+                            <rect x="17" y="10" width="3" height="12" rx="1"/>
+                        </svg>
+                    </button>
+                    <button class="viz-btn" data-mode="circular" id="btnCircular" title="Circular">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9"/>
+                            <circle cx="12" cy="12" r="5"/>
+                            <circle cx="12" cy="12" r="1"/>
+                        </svg>
+                    </button>
+                    <button class="viz-btn" data-mode="terrain" id="btnTerrain" title="Terrain">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 20 L8 8 L12 14 L16 6 L22 20Z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="color-switcher">
+                    <button class="color-btn active" data-theme="purple" id="colorPurple" title="Purple Haze">
+                        <span class="color-dot" style="background: linear-gradient(135deg, #a855f7, #6366f1)"></span>
+                    </button>
+                    <button class="color-btn" data-theme="ocean" id="colorOcean" title="Ocean Depths">
+                        <span class="color-dot" style="background: linear-gradient(135deg, #06b6d4, #3b82f6)"></span>
+                    </button>
+                    <button class="color-btn" data-theme="fire" id="colorFire" title="Fire Storm">
+                        <span class="color-dot" style="background: linear-gradient(135deg, #f97316, #ef4444)"></span>
+                    </button>
+                    <button class="color-btn" data-theme="emerald" id="colorEmerald" title="Emerald Dream">
+                        <span class="color-dot" style="background: linear-gradient(135deg, #10b981, #06b6d4)"></span>
+                    </button>
+                </div>
+                <div class="gain-control">
+                    <label for="gainSlider" class="gain-label">Sensitivity</label>
+                    <input type="range" id="gainSlider" class="gain-slider" min="1" max="10" value="3" step="0.5">
+                </div>
+            </nav>
+        </header>
+
+        <div class="canvas-container" id="canvasContainer">
+            <canvas id="visualizerCanvas"></canvas>
+            <div class="canvas-overlay" id="canvasOverlay">
+                <div class="db-meter" id="dbMeter">
+                    <div class="db-fill" id="dbFill"></div>
+                    <span class="db-label" id="dbLabel">-∞ dB</span>
+                </div>
+            </div>
+        </div>
+
+        <footer class="app-footer">
+            <p class="footer-hint">🎤 Speak, play music, or make noise to see the magic! &nbsp;|&nbsp; <a href="draw.html" class="footer-link">✏️ SoundDraw — Draw shapes & hear them</a></p>
+        </footer>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
